@@ -1,0 +1,9 @@
+spring:
+  main:
+    web-application-type: none
+  config:
+    import: optional:file:.env[.properties]
+
+telegram:
+  botName: ${BOT_NAME}
+  token: ${BOT_TOKEN}
