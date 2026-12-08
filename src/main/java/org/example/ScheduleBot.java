@@ -1,5 +1,7 @@
 package org.example;
 
+import org.example.command.CommandDispatcher;
+import org.example.keyboard.KeyboardFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
@@ -11,11 +13,17 @@ import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 public class ScheduleBot extends TelegramLongPollingBot {
 
     private final String botName;
+    private final CommandDispatcher commandDispatcher;
+    private final KeyboardFactory keyboardFactory;
 
     public ScheduleBot(@Value("${telegram.token}") String botToken,
-                       @Value("${telegram.botName}") String botName) {
+                       @Value("${telegram.botName}") String botName,
+                       CommandDispatcher commandDispatcher,
+                       KeyboardFactory keyboardFactory) {
         super(botToken);
         this.botName = botName;
+        this.commandDispatcher = commandDispatcher;
+        this.keyboardFactory = keyboardFactory;
     }
 
     @Override
@@ -29,7 +37,7 @@ public class ScheduleBot extends TelegramLongPollingBot {
             String messageText = update.getMessage().getText();
             long chatId = update.getMessage().getChatId();
 
-            String reply = "Бот на связи! Ты написал: " + messageText;
+            String reply = commandDispatcher.dispatch(messageText);
             sendNotification(chatId, reply);
         }
     }
@@ -38,6 +46,7 @@ public class ScheduleBot extends TelegramLongPollingBot {
         SendMessage message = new SendMessage();
         message.setChatId(String.valueOf(chatId));
         message.setText(text);
+        message.setReplyMarkup(keyboardFactory.createMainMenu("5353"));
 
         try {
             execute(message);
