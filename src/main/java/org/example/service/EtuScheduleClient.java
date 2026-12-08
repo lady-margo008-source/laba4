@@ -11,7 +11,7 @@ import java.util.Map;
 @Component
 public class EtuScheduleClient {
 
-    private final String API_URL = "https://etu.ru";
+    private final String apiUrl = "https://" + "digital.etu.ru" + "/api/mobile/schedule?groupNumber=";;
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
 
@@ -22,7 +22,8 @@ public class EtuScheduleClient {
 
     public GroupSchedule fetchSchedule(String groupNumber) {
         try {
-            String url = API_URL + groupNumber.trim();
+            String url = apiUrl + groupNumber.trim();
+            System.out.println("ПРОВЕРКА URL: [" + url + "]");
             String jsonResponse = restTemplate.getForObject(url, String.class);
 
             if (jsonResponse == null || jsonResponse.isEmpty() || jsonResponse.equals("[]") || jsonResponse.equals("{}")) {
@@ -36,6 +37,7 @@ public class EtuScheduleClient {
 
             return scheduleMap.get(groupNumber.trim());
         } catch (Exception e) {
+            e.printStackTrace();
             return null;
         }
     }
